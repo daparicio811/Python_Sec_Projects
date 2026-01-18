@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRC Security Controls Mapper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shield-icon {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #categoryInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #categoryInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #5568d3;
+        }
+
+        .search-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .suggestions-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .suggestion-btn {
+            padding: 6px 12px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .suggestion-btn:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .info-box {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .info-box p {
+            color: #2c5282;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #4a5568;
+            font-size: 16px;
+        }
+
+        #results {
+            display: none;
+        }
+
+        .results-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .results-title {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .results-subtitle {
+            color: #718096;
+        }
+
+        .framework-section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .framework-header {
+            background: linear-gradient(to right, #f7fafc, #edf2f7);
+            padding: 20px 25px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .framework-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .control-count {
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .controls-container {
+            padding: 25px;
+        }
+
+        .no-controls {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+            font-style: italic;
+        }
+
+        .control-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .control-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .control-header {
+            background: #f7fafc;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .control-header:hover {
+            background: #edf2f7;
+        }
+
+        .control-header-content {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .control-id {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .soc2-badge { background: #bee3f8; color: #2c5282; }
+        .iso27001-badge { background: #c6f6d5; color: #22543d; }
+        .hitrust-badge { background: #e9d8fd; color: #553c9a; }
+        .nist-badge { background: #fed7d7; color: #9b2c2c; }
+
+        .control-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .control-objective {
+            font-size: 14px;
+            color: #718096;
+            font-style: italic;
+        }
+
+        .expand-icon {
+            color: #a0aec0;
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .control-details {
+            display: none;
+            padding: 20px;
+            background: white;
+        }
+
+        .control-details.active {
+            display: block;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .detail-text {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .explanation-box {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            color: #2c5282;
+            margin-bottom: 8px;
+        }
+
+        .explanation-text {
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        .questions-list {
+            list-style: none;
+        }
+
+        .questions-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .questions-list li:before {
+            content: "\2022";
+            color: #667eea;
+            font-weight: bold;
+            font-size: 20px;
+            position: absolute;
+            left: 0;
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 12px;
+            padding: 25px;
+            color: #742a2a;
+        }
+
+        .error-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="shield-icon">🛡️</div>
+                <div>
+                    <h1>AI-Powered GRC Security Controls Mapper</h1>
+                    <p class="subtitle">Map ANY security category to compliance framework controls using Claude AI</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <label class="search-label">Search Security Category</label>
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="categoryInput" 
+                    placeholder="Enter ANY category (e.g., access control, data backup, network security, password management)"
+                    onkeypress="if(event.key === 'Enter') searchControls()"
+                >
+                <button class="search-btn" id="searchBtn" onclick="searchControls()">🔍 Search Controls</button>
+            </div>
+            
+            <div class="suggestions">
+                <span class="suggestions-label">Example Categories:</span>
+                <button class="suggestion-btn" onclick="setCategory('access control')">access control</button>
+                <button class="suggestion-btn" onclick="setCategory('encryption')">encryption</button>
+                <button class="suggestion-btn" onclick="setCategory('backup and recovery')">backup and recovery</button>
+                <button class="suggestion-btn" onclick="setCategory('network security')">network security</button>
+                <button class="suggestion-btn" onclick="setCategory('password management')">password management</button>
+                <button class="suggestion-btn" onclick="setCategory('data classification')">data classification</button>
+            </div>
+
+            <div class="info-box">
+                <p><strong>🤖 AI-Powered:</strong> This tool uses OpenAI GPT-3.5 to dynamically generate relevant security controls for ANY category you enter - not limited to pre-defined categories!</p>
+            </div>
+        </div>
+
+        <div id="loading" style="display: none;" class="loading">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">OpenAI GPT-3.5 is analyzing and generating controls...</p>
+            <p class="loading-text" style="font-size: 14px; margin-top: 10px; color: #718096;">This may take 10-15 seconds</p>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function setCategory(category) {
+            document.getElementById('categoryInput').value = category;
+        }
+
+        function searchControls() {
+            const category = document.getElementById('categoryInput').value.trim();
+            const searchBtn = document.getElementById('searchBtn');
+            const loadingDiv = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            
+            if (!category) {
+                alert('Please enter a security category');
+                return;
+            }
+
+            // Show loading, disable button
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ Generating...';
+            loadingDiv.style.display = 'block';
+            resultsDiv.style.display = 'none';
+
+            fetch('/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'category=' + encodeURIComponent(category)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingDiv.style.display = 'none';
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Search Controls';
+                displayResults(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                loadingDiv.style.display = 'none';
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Search Controls';
+                alert('An error occurred while searching. Please try again.');
+            });
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!data.success) {
+                resultsDiv.innerHTML = `
+                    <div class="error-message">
+                        <div class="error-title">⚠️ Error</div>
+                        <p>${data.message}</p>
+                    </div>
+                `;
+                resultsDiv.style.display = 'block';
+                return;
+            }
+
+            let frameworkCount = 0;
+            for (const framework in data.controls) {
+                if (data.controls[framework].length > 0) {
+                    frameworkCount++;
+                }
+            }
+
+            let html = `
+                <div class="results-header">
+                    <h2 class="results-title">${data.category}</h2>
+                    <p class="results-subtitle">Generated controls across ${frameworkCount} frameworks using OpenAI GPT-3.5</p>
+                </div>
+            `;
+
+            const badgeClasses = {
+                'SOC2': 'soc2-badge',
+                'ISO27001': 'iso27001-badge',
+                'HITRUST': 'hitrust-badge',
+                'NIST_CSF': 'nist-badge'
+            };
+
+            for (const [framework, controls] of Object.entries(data.controls)) {
+                html += `
+                    <div class="framework-section">
+                        <div class="framework-header">
+                            <h3 class="framework-title">📄 ${framework}</h3>
+                            <span class="control-count">${controls.length} Control${controls.length !== 1 ? 's' : ''}</span>
+                        </div>
+                `;
+
+                if (controls.length === 0) {
+                    html += `
+                        <div class="no-controls">
+                            No specific controls found for this category in ${framework}
+                        </div>
+                    `;
+                } else {
+                    html += `<div class="controls-container">`;
+                    
+                    controls.forEach((control, index) => {
+                        const controlId = `${framework}-${index}`;
+                        html += `
+                            <div class="control-card">
+                                <div class="control-header" onclick="toggleControl('${controlId}')">
+                                    <div class="control-header-content">
+                                        <div style="flex: 1;">
+                                            <span class="control-id ${badgeClasses[framework]}">${control.id}</span>
+                                            <div class="control-name">${control.name}</div>
+                                            <div class="control-objective">${control.objective}</div>
+                                        </div>
+                                        <span class="expand-icon" id="icon-${controlId}">▼</span>
+                                    </div>
+                                </div>
+                                <div class="control-details" id="details-${controlId}">
+                                    <div class="detail-section">
+                                        <div class="detail-title">Control Description</div>
+                                        <div class="detail-text">${control.description}</div>
+                                    </div>
+                                    
+                                    <div class="explanation-box">
+                                        <div class="explanation-title">Plain Language Explanation</div>
+                                        <div class="explanation-text">${control.explanation}</div>
+                                    </div>
+                                    
+                                    <div class="detail-section">
+                                        <div class="detail-title">Assessment Questions for Control Owners</div>
+                                        <ul class="questions-list">
+                                            ${control.questions.map(q => `<li>${q}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+        }
+
+        function toggleControl(controlId) {
+            const details = document.getElementById('details-' + controlId);
+            const icon = document.getElementById('icon-' + controlId);
+            
+            if (details.classList.contains('active')) {
+                details.classList.remove('active');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                details.classList.add('active');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+    </script>
+</body>
+</html>
